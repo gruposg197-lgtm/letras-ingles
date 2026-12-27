@@ -11,17 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug
+      - run: ./gradlew assembleRelease
         working-directory: android
       - name: Publicar
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk letras-ingles-prueba.apk
+          cp android/app/build/outputs/apk/release/app-release.apk letras-ingles-prueba.apk
           gh release view prueba >/dev/null 2>&1 || gh release create prueba --prerelease --target "$GITHUB_SHA" --title "APK de prueba" --notes "Versión de prueba para instalar en el teléfono."
           gh release upload prueba letras-ingles-prueba.apk --clobber

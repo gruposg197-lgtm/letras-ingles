@@ -5,9 +5,10 @@ import { useStore } from '../store.jsx'
 import Player from '../ui/Player.jsx'
 import Tappable from '../ui/Tappable.jsx'
 import { useVideo } from '../ui/useVideo.js'
+import { knownSong, searchSongs } from './Songs.jsx'
 
 export default function SongView({ id }) {
-  const { addRecent } = useStore()
+  const { addRecent, recent } = useStore()
   const { control, info, error, onInfo, onError, pauseForItem } = useVideo()
   const [prefs, setPrefs] = useState(() => load('letras', {})[id] ?? { offset: 0 })
   const [lyrics, setLyrics] = useState(null)
@@ -19,6 +20,13 @@ export default function SongView({ id }) {
 
   const song = useMemo(() => prefs.song ?? (info ? guessSong(info.title, info.channel) : null), [prefs.song, info])
   const duration = info?.duration ?? 0
+
+  function otherVersion() {
+    const known = info ?? knownSong(id) ?? recent.find((v) => v.id === id)
+    if (!known) { location.hash = '#/canciones'; return }
+    const { artist, title } = prefs.song ?? guessSong(known.title, known.channel)
+    searchSongs(`${artist} ${title}`.trim())
+  }
 
   function change(patch) {
     const next = { ...prefs, ...patch }
@@ -70,7 +78,7 @@ export default function SongView({ id }) {
   return (
     <div className="song">
       <Player videoId={id} control={control} onInfo={onInfo} onError={onError} />
-      {error && <p role="alert">{error} <a href="#/canciones">Buscar otra versión</a></p>}
+      {error && <><p role="alert">{error}</p><button onClick={otherVersion}>Buscar otra versión</button></>}
       {synced && (
         <div className="row controls">
           <button onClick={() => active >= 0 && seekTo(active)} disabled={active < 0}>Repetir línea</button>

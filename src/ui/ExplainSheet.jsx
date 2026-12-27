@@ -17,7 +17,7 @@ export default function ExplainSheet({ item }) {
     return () => { live = false }
   }, [item, attempt, explainItem])
 
-  const saved = hasWord(words, item.selection)
+  const saved = Boolean(answer) && hasWord(words, item.selection, answer.meaning)
   return (
     <section className="sheet" role="dialog" aria-label="Significado">
       <div className="sheet-head">
@@ -40,7 +40,7 @@ export default function ExplainSheet({ item }) {
           <p className="meaning">{answer.meaning}</p>
           <p>{answer.why}</p>
           <p className="muted" lang="en">{answer.example}</p>
-          <button disabled={saved} onClick={() => saveWord({ text: item.selection, meaning: answer.meaning, why: answer.why, line: item.line.slice(0, 300), source: item.source })}>
+          <button disabled={saved} onClick={() => saveWord({ text: item.selection, meaning: answer.meaning, why: answer.why, line: item.excerpt, source: item.source })}>
             {saved ? 'Guardada en Palabras' : 'Guardar'}
           </button>
         </>

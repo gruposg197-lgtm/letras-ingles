@@ -37,12 +37,22 @@ export class AuthNeeded extends Error {}
 // auth: { getToken(renew) -> token | null, apiKey }
 export function createYouTube(auth, fetchFn = fetch) {
   async function call(path, params, { needsLogin = false } = {}) {
-    let token = await auth.getToken(false)
+    let token
+    try {
+      token = await auth.getToken(false)
+    } catch (e) {
+      if (needsLogin || !auth.apiKey) throw e
+      token = null
+    }
     if (needsLogin && !token) throw new AuthNeeded('Inicia sesión con Google para ver tu biblioteca.')
     if (!token && !auth.apiKey) throw new AuthNeeded('Para buscar, inicia sesión con Google o agrega una clave de YouTube en Ajustes.')
-    const send = () => {
+    const send = async () => {
       const query = new URLSearchParams(token ? params : { ...params, key: auth.apiKey })
-      return fetchFn(`${API}${path}?${query}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {})
+      try {
+        return await fetchFn(`${API}${path}?${query}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {})
+      } catch {
+        throw new Error('No hay conexión con YouTube. Revisa tu internet.')
+      }
     }
     let res = await send()
     if (res.status === 401 && token) {
@@ -55,6 +65,7 @@ export function createYouTube(auth, fetchFn = fetch) {
     const reason = data.error?.errors?.[0]?.reason
     if (reason === 'quotaExceeded') throw new Error('Se acabaron las búsquedas gratuitas de hoy en YouTube. Mañana vuelven. Mientras tanto puedes pegar un enlace.')
     if (reason === 'accessNotConfigured') throw new Error('Falta activar "YouTube Data API v3" en tu proyecto de Google.')
+    if (/API key/i.test(data.error?.message ?? '')) throw new AuthNeeded('La clave de YouTube no es válida.')
     throw new Error(`YouTube respondió ${res.status}: ${data.error?.message ?? 'sin detalle'}`)
   }
 

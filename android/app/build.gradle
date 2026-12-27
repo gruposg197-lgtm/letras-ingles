@@ -1,12 +1,18 @@
 apply plugin: 'com.android.application'
 
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 android {
     namespace = "com.gruposg.letrasingles"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.gruposg.letrasingles"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -17,8 +23,8 @@ android {
         }
     }
     signingConfigs {
-        // Clave solo para pruebas; fija, para que Google reconozca la app y se pueda actualizar encima.
-        debug {
+        // Clave de uso personal (no para Play Store); fija, para que Google reconozca la app y se pueda actualizar encima.
+        prueba {
             storeFile file('prueba.keystore')
             storePassword 'android'
             keyAlias 'prueba'
@@ -26,16 +32,12 @@ android {
         }
     }
     buildTypes {
+        debug { signingConfig signingConfigs.prueba }
         release {
+            signingConfig signingConfigs.prueba
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -49,7 +51,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

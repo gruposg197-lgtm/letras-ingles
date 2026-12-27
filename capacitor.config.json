@@ -1,1 +1,1 @@
-{ "appId": "com.gruposg.letrasingles", "appName": "Letras Inglés", "webDir": "dist" }
+{ "appId": "com.gruposg.letrasingles", "appName": "Letras Inglés", "webDir": "dist", "loggingBehavior": "none" }

@@ -1,12 +1,19 @@
 const NOISE = /\s*[([][^)\]]*\b(?:official|oficial|video\w*|audio|lyrics?|letra|visuali[sz]er|remaster\w*|hd|4k|mv)\b[^)\]]*[)\]]/gi
 
+const AFTER_BAR = /\s*[|｜][^|｜]*\b(?:official|oficial|video\w*|audio|lyrics?|letra)\b.*$/i
+const VERSION = /\s+[-–—]\s+[^-–—]*\b(?:remaster\w*|live|en vivo|radio edit|acoustic|mono|stereo|(?:single|album) version|bonus track)\b[^-–—]*$/i
+
 // Deduce artista y canción a partir del título y el canal de YouTube.
 export function guessSong(title, channel = '') {
-  const clean = title.replace(NOISE, '').trim()
-  const artistFromChannel = channel.replace(/ - Topic$/, '').replace(/VEVO$/, '').trim()
-  const split = clean.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+  const clean = title.replace(NOISE, '').replace(AFTER_BAR, '').trim()
+  const base = clean.replace(VERSION, '').trim()
+  // En los canales "Topic" de YouTube Music el título es solo la canción.
+  if (/ - Topic$/.test(channel)) return { artist: channel.replace(/ - Topic$/, ''), title: base }
+  const parts = (text) => text.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+  // "Oasis - Live Forever" no lleva versión: solo se quita si aún queda "artista - canción".
+  const split = parts(base) ?? parts(clean)
   if (split) return { artist: split[1].trim(), title: split[2].trim() }
-  return { artist: artistFromChannel, title: clean }
+  return { artist: channel.replace(/VEVO$/, '').trim(), title: clean }
 }
 
 // Devuelve [{ time, text }] ordenado. Acepta varias marcas de tiempo por línea.

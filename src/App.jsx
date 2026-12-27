@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { App as Native } from '@capacitor/app'
 import { StoreProvider, useStore } from './store.jsx'
 import { dueWords } from './lib/srs.js'
 import { stopSpeaking } from './lib/speech.js'
@@ -36,6 +37,18 @@ function Shell() {
     }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
+  }, [setItem])
+
+  // Botón Atrás de Android: cierra la hoja, vuelve a la pantalla anterior o sale.
+  const sheetOpen = useRef(false)
+  useEffect(() => { sheetOpen.current = Boolean(item) }, [item])
+  useEffect(() => {
+    const listener = Native.addListener('backButton', ({ canGoBack }) => {
+      if (sheetOpen.current) setItem(null)
+      else if (canGoBack) history.back()
+      else Native.exitApp()
+    })
+    return () => { listener.then((l) => l.remove()) }
   }, [setItem])
 
   const [List, Detail] = SCREENS[route.tab]

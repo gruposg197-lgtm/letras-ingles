@@ -3,13 +3,15 @@ import { wordKey } from './text.js'
 const DAY = 86_400_000
 const STEPS = [1, 3, 7, 14, 30, 90]
 
+const cardKey = (text, meaning) => `${wordKey(text)}|${wordKey(meaning)}`
+
 export function addWord(words, entry, now = Date.now()) {
-  const key = wordKey(entry.text)
+  const key = cardKey(entry.text, entry.meaning)
   if (words.some((w) => w.key === key)) return words
   return [{ ...entry, key, step: 0, due: now }, ...words]
 }
 
-export const hasWord = (words, text) => words.some((w) => w.key === wordKey(text))
+export const hasWord = (words, text, meaning) => words.some((w) => w.key === cardKey(text, meaning))
 export const dueWords = (words, now = Date.now()) => words.filter((w) => w.due <= now).sort((a, b) => a.due - b.due)
 
 export function review(words, key, knew, now = Date.now()) {

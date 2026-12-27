@@ -11,7 +11,7 @@ export default function Lessons() {
   const [topic, setTopic] = useState(TOPICS[0])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const level = settings.level ?? 'A2'
+  const level = settings.level
   const playable = words.length >= 4
 
   async function create() {
@@ -20,7 +20,7 @@ export default function Lessons() {
     try {
       const lesson = await makeLesson({ apiKey: settings.claudeKey.trim(), model: settings.model }, { level, topic })
       const id = String(Date.now())
-      setLessons((l) => [{ ...lesson, id }, ...l].slice(0, 30))
+      setLessons((l) => [{ ...lesson, id }, ...l])
       if (location.hash === '#/lecciones') location.hash = `#/lecciones/${id}`
     } catch (e) {
       setError(e.message)

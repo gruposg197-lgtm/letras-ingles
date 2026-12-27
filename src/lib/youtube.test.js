@@ -49,6 +49,18 @@ describe('createYouTube', () => {
     await expect(yt('quotaExceeded').searchSongs('q')).rejects.toThrow(/Mañana/)
     await expect(yt('accessNotConfigured').searchSongs('q')).rejects.toThrow(/YouTube Data API/)
   })
+  it('sin internet y clave inválida se explican', async () => {
+    const yt = (f) => createYouTube({ getToken: async () => null, apiKey: 'K' }, f)
+    await expect(yt(async () => { throw new TypeError('Failed to fetch') }).searchSongs('q')).rejects.toThrow(/internet/)
+    await expect(yt(async () => res({ error: { message: 'API key not valid. Please pass a valid API key.' } }, 400)).searchSongs('q')).rejects.toBeInstanceOf(AuthNeeded)
+  })
+  it('muestra el motivo real si Google falla, y usa la clave si hay', async () => {
+    const getToken = async () => { throw new Error('motivo real') }
+    const f = async () => res({ items: [] })
+    await expect(createYouTube({ getToken, apiKey: '' }, f).searchSongs('q')).rejects.toThrow('motivo real')
+    await expect(createYouTube({ getToken, apiKey: 'K' }, f).playlists()).rejects.toThrow('motivo real')
+    expect(await createYouTube({ getToken, apiKey: 'K' }, f).searchSongs('q')).toEqual([])
+  })
   it('filtra Me gusta por música y recorre páginas', async () => {
     const like = (id, categoryId) => ({ id, snippet: { title: id, channelTitle: 'c', categoryId } })
     const f = vi.fn().mockResolvedValueOnce(res({ items: [like('a', '10'), like('b', '22')], nextPageToken: 'P' })).mockResolvedValueOnce(res({ items: [like('c', '10')] }))

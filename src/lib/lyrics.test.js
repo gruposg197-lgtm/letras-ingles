@@ -13,6 +13,11 @@ describe('guessSong', () => {
     ['Queen – Bohemian Rhapsody (Official Video Remastered)', 'Queen Official', 'Queen', 'Bohemian Rhapsody'],
     ['Adele - Hello [Official Audio]', 'AdeleVEVO', 'Adele', 'Hello'],
     ['Yellow', 'Coldplay - Topic', 'Coldplay', 'Yellow'],
+    ['Bohemian Rhapsody - Remastered 2011', 'Queen - Topic', 'Queen', 'Bohemian Rhapsody'],
+    ['Song - Live at Wembley', 'X - Topic', 'X', 'Song'],
+    ['Oasis - Live Forever', 'OasisVEVO', 'Oasis', 'Live Forever'],
+    ['Oasis - Live Forever - Remastered', 'Oasis', 'Oasis', 'Live Forever'],
+    ['Adele - Hello | Official Video', 'Adele', 'Adele', 'Hello'],
     ['Song (Birthday Mix)', 'X - Topic', 'X', 'Song (Birthday Mix)'],
     ['Say It (feat. Someone)', 'X - Topic', 'X', 'Say It (feat. Someone)'],
   ])('%s', (t, c, artist, title) => expect(guessSong(t, c)).toEqual({ artist, title }))

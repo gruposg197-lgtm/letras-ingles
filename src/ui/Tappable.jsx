@@ -1,5 +1,5 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { rangeText, tokenize } from '../lib/text.js'
+import { excerpt, rangeText, tokenize } from '../lib/text.js'
 import { useStore } from '../store.jsx'
 
 const Words = memo(function Words({ tokens, from, to }) {
@@ -15,6 +15,7 @@ export default function Tappable({ text, source, context, as: Tag = 'p', classNa
   const tokens = useMemo(() => tokenize(text), [text])
   const [range, setRange] = useState(null)
   const start = useRef(null)
+  const end = useRef(null)
   const box = useRef(null)
 
   const indexAt = (x, y) => {
@@ -24,20 +25,25 @@ export default function Tappable({ text, source, context, as: Tag = 'p', classNa
   const down = (e) => {
     const i = indexAt(e.clientX, e.clientY)
     if (i === null) return
-    start.current = i
+    start.current = end.current = i
     setRange([i, i])
     box.current.setPointerCapture(e.pointerId)
   }
   const move = (e) => {
     if (start.current === null) return
     const i = indexAt(e.clientX, e.clientY)
-    if (i !== null) setRange([start.current, i])
+    if (i === null) return
+    end.current = i
+    setRange([start.current, i])
   }
-  const up = () => {
+  const up = (e) => {
     if (start.current === null) return
+    // Se lee de las referencias: el último movimiento puede no haberse dibujado todavía.
+    move(e)
+    const [from, to] = [start.current, end.current].sort((a, b) => a - b)
     start.current = null
     onSelect?.()
-    setItem({ owner, source, context, line: text, selection: rangeText(tokens, ...range) })
+    setItem({ owner, source, context, line: text, excerpt: excerpt(tokens, from, to), selection: rangeText(tokens, from, to) })
   }
   // El navegador cancela el toque cuando la persona se desplaza por la página.
   const cancel = () => { start.current = null; setRange(null) }

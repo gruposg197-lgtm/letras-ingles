@@ -3,16 +3,22 @@ import { addWord, currentStreak, dueWords, hasWord, review, touchStreak } from '
 
 const DAY = 86_400_000
 it('no duplica palabras', () => {
-  const w = addWord(addWord([], { text: 'Give up' }, 0), { text: 'give  UP' }, 0)
+  const w = addWord(addWord([], { text: 'Give up', meaning: 'rendirse' }, 0), { text: 'give  UP', meaning: 'Rendirse' }, 0)
   expect(w).toHaveLength(1)
-  expect(hasWord(w, 'GIVE UP')).toBe(true)
+  expect(hasWord(w, 'GIVE UP', 'rendirse')).toBe(true)
+})
+it('la misma palabra con otro significado es otra tarjeta', () => {
+  const w = addWord(addWord([], { text: 'run', meaning: 'correr' }, 0), { text: 'run', meaning: 'dirigir' }, 0)
+  expect(w).toHaveLength(2)
+  expect(hasWord(w, 'Run', 'Dirigir')).toBe(true)
+  expect(hasWord(w, 'run', 'racha')).toBe(false)
 })
 it('espacia los repasos y vuelve al inicio si falla', () => {
-  let w = addWord([], { text: 'a' }, 0)
+  let w = addWord([], { text: 'a', meaning: 'b' }, 0)
   const gaps = []
-  for (let i = 0; i < 7; i++) { w = review(w, 'a', true, 0); gaps.push(w[0].due / DAY) }
+  for (let i = 0; i < 7; i++) { w = review(w, 'a|b', true, 0); gaps.push(w[0].due / DAY) }
   expect(gaps).toEqual([1, 3, 7, 14, 30, 90, 90])
-  w = review(w, 'a', false, 5)
+  w = review(w, 'a|b', false, 5)
   expect(w[0]).toMatchObject({ step: 0, due: 5 })
   expect(dueWords(w, 4)).toEqual([])
   expect(dueWords(w, 5)).toHaveLength(1)

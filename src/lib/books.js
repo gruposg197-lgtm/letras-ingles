@@ -22,9 +22,10 @@ export function parseBook(raw) {
   const end = text.search(/^\*\*\* ?END OF/m)
   const body = text.slice(start ? start.index + start[0].length : 0, end < 0 ? undefined : end)
   return body
+    .replace(/\[(?:Illustration|Picture)(?:[^[\]]|\[[^\]]*\])*\]/gi, '')
     .split(/\n\s*\n/)
     .map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/_/g, '').trim())
-    .filter((p) => p && !/^\[Illustration[^\]]*\]$/i.test(p) && /[\p{L}\p{N}]/u.test(p))
+    .filter((p) => /[\p{L}\p{N}]/u.test(p))
 }
 
 async function download(id) {

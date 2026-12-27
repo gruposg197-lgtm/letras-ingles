@@ -23,3 +23,10 @@
 - Token de Google vencido a la hora: se renueva solo.
 - Datos guardados dañados o llenos: la app abre igual.
 - Lección con respuesta que no está entre las opciones: se descarta ese ejercicio.
+
+## Decisiones tras la revisión
+- Colores sobrios: grises neutros con azul acero apagado.
+- APK de versión final (no depurable) y sin registros, para proteger las claves. Requiere Android 8 o superior.
+- Atrás: `@capacitor/app` cierra la hoja, vuelve o sale.
+- Una palabra puede guardarse varias veces con significados distintos.
+- No incluido: práctica de pronunciación.

@@ -11,10 +11,9 @@ export function useVideo() {
   const [error, setError] = useState('')
 
   const onInfo = useCallback((next) => {
-    setError('')
     setInfo((old) => (old && old.title === next.title && old.duration === next.duration ? old : next))
   }, [])
-  const onError = useCallback((e) => setError(e.message ?? playerErrorText(e.code)), [])
+  const onError = useCallback((e) => setError(e ? e.message ?? playerErrorText(e.code) : ''), [])
   const pauseForItem = useCallback(() => {
     if (control.current?.playing()) {
       resume.current = true

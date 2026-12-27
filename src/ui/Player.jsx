@@ -17,7 +17,7 @@ function loadApi() {
 }
 
 // control.current recibe { time, playing, play, pause, seek }.
-// onInfo({ title, channel, duration }) y onError({ code } | { message }) deben ser estables.
+// onInfo({ title, channel, duration }) y onError({ code } | { message } | null) deben ser estables.
 export default function Player({ videoId, captions = false, control, onInfo, onError }) {
   const box = useRef(null)
 
@@ -41,14 +41,17 @@ export default function Player({ videoId, captions = false, control, onInfo, onE
           onReady: () => {
             control.current = {
               time: () => player.getCurrentTime(),
-              playing: () => player.getPlayerState() === YT.PlayerState.PLAYING,
+              playing: () => [YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(player.getPlayerState()),
               play: () => player.playVideo(),
               pause: () => player.pauseVideo(),
               seek: (s) => player.seekTo(Math.max(0, s), true),
             }
             report()
           },
-          onStateChange: report,
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) onError(null)
+            report()
+          },
           onError: (e) => onError({ code: e.data }),
         },
       })

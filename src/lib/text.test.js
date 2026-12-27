@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { rangeText, shuffle, tokenize, wordKey } from './text.js'
+import { excerpt, rangeText, shuffle, tokenize, wordKey } from './text.js'
 
 it('mantiene contracciones y reconstruye el texto', () => {
   const line = "Don't stop me now, I'm havin' a good-time!"
@@ -11,6 +11,15 @@ it('selecciona en ambos sentidos', () => {
   const t = tokenize('give it up, now')
   expect(rangeText(t, 0, 4)).toBe('give it up')
   expect(rangeText(t, 4, 0)).toBe('give it up')
+})
+it('el extracto contiene lo tocado aunque se repita antes', () => {
+  const text = 'run '.repeat(200) + 'and then the fox could run away. ' + 'more words here '.repeat(40)
+  const tokens = tokenize(text)
+  const i = tokens.findIndex((t) => t.value === 'fox')
+  const cut = excerpt(tokens, i, i)
+  expect(cut).toContain('the fox could')
+  expect(cut.length).toBeLessThan(340)
+  expect(excerpt(tokenize('short line'), 0, 0)).toBe('short line')
 })
 it('texto vacío', () => expect(tokenize('')).toEqual([]))
 it('normaliza la clave', () => expect(wordKey(' Don’t  Stop')).toBe("don't stop"))

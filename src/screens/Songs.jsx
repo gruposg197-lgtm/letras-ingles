@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AuthNeeded, parseVideoId } from '../lib/youtube.js'
 import { useStore } from '../store.jsx'
 import VideoList from '../ui/VideoList.jsx'
 
 // Se conserva al volver de una canción.
 let last = { view: 'recientes', query: '', videos: [], playlists: null }
+
+let pending = false
+// Abre Canciones con una búsqueda ya hecha.
+export function searchSongs(query) {
+  last = { ...last, query }
+  pending = true
+  location.hash = '#/canciones'
+}
+export const knownSong = (id) => last.videos.find((v) => v.id === id)
 
 export default function Songs() {
   const { youtube, recent, settings, signIn } = useStore()
@@ -18,11 +27,19 @@ export default function Songs() {
     setError(null)
     try { await action() } catch (e) { setError(e) } finally { setBusy(false) }
   }
+  const find = () => run(async () => update({ view: 'busqueda', videos: await youtube.searchSongs(state.query.trim()) }))
+  useEffect(() => {
+    if (!pending) return
+    pending = false
+    find()
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   function search(e) {
     e.preventDefault()
     const id = parseVideoId(state.query)
     if (id) location.hash = `#/canciones/${id}`
-    else if (state.query.trim()) run(async () => update({ view: 'busqueda', videos: await youtube.searchSongs(state.query.trim()) }))
+    else if (state.query.trim()) find()
   }
   const openLibrary = () => {
     update({ view: 'biblioteca' })
@@ -66,6 +83,7 @@ export default function Songs() {
       {state.view === 'lista' && !busy && !error && (
         <>
           <h2>{state.listTitle}</h2>
+          {state.videos.length >= 200 && <p className="muted">Se muestran las primeras {state.videos.length}.</p>}
           {state.videos.length ? <VideoList videos={state.videos} base="canciones" /> : <p className="empty">Aquí no hay canciones.</p>}
         </>
       )}

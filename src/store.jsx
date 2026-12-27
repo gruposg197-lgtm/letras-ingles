@@ -2,25 +2,25 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { explain, explainKey } from './lib/claude.js'
 import { signIn as googleSignIn } from './lib/googleAuth.js'
 import { addWord, currentStreak, review, touchStreak } from './lib/srs.js'
-import { load, save } from './lib/storage.js'
+import { cleanList, cleanSettings, load, save } from './lib/storage.js'
 import { createYouTube } from './lib/youtube.js'
 
 const Store = createContext(null)
 export const useStore = () => useContext(Store)
 
-const DEFAULTS = { claudeKey: '', model: 'claude-opus-5-6', youtubeKey: '', google: false }
+const DEFAULTS = { claudeKey: '', model: 'claude-opus-5-6', youtubeKey: '', level: 'A2', google: false }
 const MAX_EXPLANATIONS = 500
-const list = (key) => { const v = load(key, []); return Array.isArray(v) ? v : [] }
 
 export function StoreProvider({ children }) {
-  const [settings, setSettings] = useState(() => ({ ...DEFAULTS, ...load('ajustes', {}) }))
-  const [words, setWords] = useState(() => list('palabras'))
+  const [settings, setSettings] = useState(() => cleanSettings(load('ajustes', {}), DEFAULTS))
+  const [words, setWords] = useState(() => cleanList(load('palabras', []), ['key', 'text', 'meaning', 'line']))
   const [streak, setStreak] = useState(() => load('racha', null))
-  const [recent, setRecent] = useState(() => list('recientes'))
-  const [lessons, setLessons] = useState(() => list('lecciones'))
+  const [recent, setRecent] = useState(() => cleanList(load('recientes', []), ['id', 'title']))
+  const [lessons, setLessons] = useState(() => cleanList(load('lecciones', []), ['id', 'title']))
   const [item, setItem] = useState(null)
   const [notice, setNotice] = useState('')
   const token = useRef(null)
+  const signingIn = useRef(null)
 
   const persist = useCallback((key, value) => {
     if (!save(key, value)) setNotice('La memoria de la app está llena. Borra algunas palabras o lecciones.')
@@ -36,22 +36,35 @@ export function StoreProvider({ children }) {
     return () => clearTimeout(t)
   }, [notice])
 
-  const signIn = useCallback(async () => {
-    token.current = await googleSignIn()
-    setSettings((s) => ({ ...s, google: true }))
-    return token.current
+  // Varias peticiones a la vez comparten un solo inicio de sesión.
+  const signIn = useCallback(() => {
+    signingIn.current ??= googleSignIn().then((t) => {
+      token.current = t
+      setSettings((s) => ({ ...s, google: true }))
+      return t
+    }).finally(() => { signingIn.current = null })
+    return signingIn.current
   }, [])
-  const signOut = useCallback(() => {
+  const signOut = useCallback(async () => {
+    // Retirar el permiso deja elegir otra cuenta la próxima vez.
+    try {
+      const current = token.current ?? await signIn()
+      const res = await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: current }) })
+      if (!res.ok) throw new Error()
+    } catch {
+      setNotice('Cerré la sesión aquí, pero no pude avisar a Google. Puedes quitar el permiso en tu cuenta de Google.')
+    }
     token.current = null
     setSettings((s) => ({ ...s, google: false }))
-  }, [])
+  }, [signIn])
 
   const youtube = useMemo(() => createYouTube({
     apiKey: settings.youtubeKey.trim(),
     async getToken(renew) {
       if (!settings.google) return null
       if (token.current && !renew) return token.current
-      try { return await signIn() } catch { token.current = null; return null }
+      token.current = null
+      return signIn()
     },
   }), [settings.google, settings.youtubeKey, signIn])
 
