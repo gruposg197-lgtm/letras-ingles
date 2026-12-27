@@ -10,7 +10,7 @@ export const MODELS = [
 const text = { type: 'string' }
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
 
-const EXPLAIN = object({ ipa: text, meaning: text, why: text, example: text })
+const EXPLAIN = object({ say: text, ipa: text, meaning: text, why: text, example: text })
 const LESSON = object({
   title: text,
   intro: text,
@@ -22,6 +22,7 @@ const LESSON = object({
 })
 
 const EXPLAIN_RULES = `Ayudas a una persona hispanohablante a aprender inglés. Te da una palabra o frase que tocó en una canción, un libro o un video. Explica qué significa AHÍ, según el contexto, no la lista del diccionario.
+- say: cómo suena lo seleccionado en inglés estadounidense, escrito para que un hispanohablante lo lea en voz alta en español, en minúsculas y con tilde en la sílaba fuerte. Usa solo letras del español, sin símbolos ni barras. Ejemplos: "gave up" = "guéiv ap", "enough" = "ináf", "I have no idea" = "ai jav nou aidía".
 - ipa: la pronunciación estadounidense de lo seleccionado en alfabeto fonético, entre barras.
 - meaning: la traducción al español que encaja en ese contexto, de 1 a 8 palabras, sin explicaciones.
 - why: una o dos frases cortas en español. Di si es modismo, jerga, metáfora, phrasal verb o contracción cuando lo sea.
@@ -83,7 +84,8 @@ export function explain({ apiKey, model }, item, makeClient = browserClient) {
   }, makeClient)
 }
 
-export const explainKey = (item) => [item.source, item.line, item.selection].map(wordKey).join('|')
+// El 2 descarta las explicaciones guardadas antes de incluir la pronunciación fácil.
+export const explainKey = (item) => ['2', item.source, item.line, item.selection].map(wordKey).join('|')
 
 export async function makeLesson({ apiKey, model }, { level, topic }, makeClient = browserClient) {
   const lesson = await ask({

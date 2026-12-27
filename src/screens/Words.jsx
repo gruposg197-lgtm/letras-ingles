@@ -3,6 +3,7 @@ import { dueWords } from '../lib/srs.js'
 import { useStore } from '../store.jsx'
 import DailyPhrases from '../ui/DailyPhrases.jsx'
 import Icon from '../ui/Icon.jsx'
+import Pronunciation from '../ui/Pronunciation.jsx'
 import Speak from '../ui/Speak.jsx'
 
 export default function Words() {
@@ -19,7 +20,7 @@ export default function Words() {
         <p className="muted">Quedan {due.length}</p>
         <div className="card">
           <div className="row"><h1 lang="en">{card.text}</h1><Speak text={card.text} /></div>
-          {card.ipa && <p className="muted ipa">{card.ipa}</p>}
+          <Pronunciation say={card.say} ipa={card.ipa} />
           <p lang="en" className="muted">{card.line}</p>
           {open && <><p className="meaning">{card.meaning}</p><p>{card.why}</p><small>{card.source}</small></>}
         </div>
@@ -42,7 +43,7 @@ export default function Words() {
       <ul className="list">
         {words.map((w) => (
           <li key={w.key} className="with-action">
-            <div className="entry"><strong lang="en">{w.text}</strong><span>{w.meaning}</span><small>{w.source}</small></div>
+            <div className="entry"><strong lang="en">{w.text}</strong><Pronunciation say={w.say} /><span>{w.meaning}</span><small>{w.source}</small></div>
             <Speak text={w.text} />
             <button className="icon-button" aria-label={`Borrar ${w.text}`} onClick={() => removeWord(w.key)}><Icon name="borrar" /></button>
           </li>

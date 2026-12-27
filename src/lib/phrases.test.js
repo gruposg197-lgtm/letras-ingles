@@ -16,7 +16,7 @@ it('recorre todas antes de repetir', () => {
 it('ninguna está repetida ni incompleta, y el ejemplo la contiene', () => {
   expect(new Set(PHRASES.map((p) => p.text)).size).toBe(PHRASES.length)
   for (const p of PHRASES) {
-    expect(p.meaning && p.line).toBeTruthy()
+    expect(p.meaning && p.line && p.say).toBeTruthy()
     expect(p.line.toLowerCase()).toContain(p.text.toLowerCase().replace(/[.?!]$/, ''))
   }
 })

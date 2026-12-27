@@ -4,7 +4,7 @@ import { explain, explainKey, makeLesson } from './claude.js'
 
 const item = { selection: 'gave up', line: 'I gave up on you', source: 'Song · A', context: 'all lyrics' }
 const cfg = { apiKey: 'k', model: 'claude-opus-5-6' }
-const ok = { ipa: '/ɡeɪv ʌp/', meaning: 'me rendí', why: 'phrasal verb', example: 'I gave up coffee.' }
+const ok = { say: 'guéiv ap', ipa: '/ɡeɪv ʌp/', meaning: 'me rendí', why: 'phrasal verb', example: 'I gave up coffee.' }
 const client = (impl) => { const create = vi.fn(impl); return [create, () => ({ beta: { messages: { create } } })] }
 const reply = (body, stop_reason = 'end_turn') => async () => ({ stop_reason, content: [{ type: 'text', text: JSON.stringify(body) }] })
 
@@ -14,7 +14,7 @@ it('envía contexto y selección, y devuelve el significado', async () => {
   const req = create.mock.calls[0][0]
   expect(req.system[1].text).toContain('all lyrics')
   expect(req.messages[0].content).toContain('gave up')
-  expect(req.output_config.format.schema.required).toContain('ipa')
+  expect(req.output_config.format.schema.required).toEqual(expect.arrayContaining(['ipa', 'say']))
   expect(req.fallbacks).toBe('default')
 })
 it('Haiku va sin fallbacks', async () => {

@@ -107,7 +107,8 @@ summary { color: var(--muted); min-height: 36px; display: flex; align-items: cen
 .explain .body { padding: 0 16px 12px; }
 .explain .body p + p { margin-top: 8px; }
 .explain .row > * { flex: 1; }
-.ipa { font-size: 14px; }
+.say { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; font-size: 16px; color: var(--accent); }
+.say small { color: var(--muted); }
 .link { min-height: 44px; padding: 0; background: none; color: var(--accent); font-weight: 500; }
 .daily li { padding-bottom: 14px; }
 .daily .row > * { flex: 1; }

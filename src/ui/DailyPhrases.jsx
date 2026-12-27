@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { phrasesFor } from '../lib/phrases.js'
 import { hasWord } from '../lib/srs.js'
 import { useStore } from '../store.jsx'
+import Pronunciation from './Pronunciation.jsx'
 import Speak from './Speak.jsx'
 
 export default function DailyPhrases() {
@@ -17,7 +18,7 @@ export default function DailyPhrases() {
           return (
             <li key={p.text}>
               <div className="with-action">
-                <div className="entry"><strong lang="en">{p.text}</strong><small lang="en">{p.line}</small></div>
+                <div className="entry"><strong lang="en">{p.text}</strong><Pronunciation say={p.say} /><small lang="en">{p.line}</small></div>
                 <Speak text={p.line} />
               </div>
               {open.includes(p.text) && <p className="daily-meaning">{p.meaning}</p>}

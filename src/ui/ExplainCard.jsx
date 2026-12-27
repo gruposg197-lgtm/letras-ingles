@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { hasWord } from '../lib/srs.js'
 import { useStore } from '../store.jsx'
 import Icon from './Icon.jsx'
+import Pronunciation from './Pronunciation.jsx'
 import Speak from './Speak.jsx'
 
 const ROOM = 300
@@ -53,7 +54,7 @@ export default function ExplainCard({ item }) {
 
   const saved = Boolean(answer) && hasWord(words, item.selection, answer.meaning)
   function learn() {
-    saveWord({ text: item.selection, ipa: answer.ipa ?? '', meaning: answer.meaning, why: answer.why, line: item.excerpt, source: item.source })
+    saveWord({ text: item.selection, say: answer.say ?? '', ipa: answer.ipa ?? '', meaning: answer.meaning, why: answer.why, line: item.excerpt, source: item.source })
     setItem(null)
   }
   return (
@@ -62,7 +63,7 @@ export default function ExplainCard({ item }) {
         <Speak text={item.selection} />
         <div>
           <h2 lang="en">{item.selection}</h2>
-          {answer?.ipa && <p className="muted ipa">{answer.ipa}</p>}
+          <Pronunciation say={answer?.say} ipa={answer?.ipa} />
         </div>
         <button className="icon-button" aria-label="Cerrar" onClick={() => setItem(null)}><Icon name="borrar" /></button>
       </div>
