@@ -4,16 +4,16 @@ import { useStore } from '../store.jsx'
 
 const Words = memo(function Words({ tokens, from, to, marks }) {
   return tokens.map((t, i) => (t.word
-    ? <span key={i} data-i={i} className={`w${i >= from && i <= to ? ' on' : ''}${marks?.has(i) ? ' learning' : ''}`}>{t.value}</span>
-    : <span key={i} className={i > from && i < to ? 'on' : undefined}>{t.value}</span>))
+    ? <span key={i} data-i={i} className={`w${i >= from && i <= to ? ' on' : ''}${marks.has(i) ? ' learning' : ''}`}>{t.value}</span>
+    : <span key={i} className={i > from && i < to ? 'on' : marks.has(i) ? 'learning' : undefined}>{t.value}</span>))
 })
 
 // Tocar una palabra o arrastrar sobre varias abre su significado.
-export default function Tappable({ text, source, context, as: Tag = 'p', className = '', onSelect, markLearning = false, keepAbove = false }) {
+export default function Tappable({ text, source, context, as: Tag = 'p', className = '', onSelect, keepAbove = false }) {
   const owner = useId()
   const { item, setItem, learning } = useStore()
   const tokens = useMemo(() => tokenize(text), [text])
-  const marks = useMemo(() => (markLearning ? learningMarks(tokens, learning) : null), [markLearning, tokens, learning])
+  const marks = useMemo(() => learningMarks(tokens, learning), [tokens, learning])
   const [range, setRange] = useState(null)
   const start = useRef(null)
   const end = useRef(null)

@@ -22,7 +22,7 @@ function place({ top, bottom, x, keepAbove }) {
 }
 
 export default function ExplainCard({ item }) {
-  const { explainItem, setItem, saveWord, words } = useStore()
+  const { explainItem, setItem, saveWord, knowWord, words } = useStore()
   const [answer, setAnswer] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -85,7 +85,7 @@ export default function ExplainCard({ item }) {
               : <button className="link" onClick={() => setMore(true)}>Ver más</button>}
           </div>
           <div className="choices">
-            <button className="quiet" onClick={() => setItem(null)}>Ya la sé</button>
+            <button className="quiet" onClick={() => { knowWord(item.selection); setItem(null) }}>Ya la sé</button>
             <button disabled={saved} onClick={learn}>{saved ? 'Aprendiendo' : 'Aprender'}</button>
           </div>
         </>

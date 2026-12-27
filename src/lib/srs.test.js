@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { addWord, currentStreak, dueWords, hasWord, review, touchStreak } from './srs.js'
+import { addWord, currentStreak, dueWords, hasWord, learningTexts, markKnown, review, touchStreak } from './srs.js'
 
 const DAY = 86_400_000
 it('no duplica palabras', () => {
@@ -12,6 +12,16 @@ it('la misma palabra con otro significado es otra tarjeta', () => {
   expect(w).toHaveLength(2)
   expect(hasWord(w, 'Run', 'Dirigir')).toBe(true)
   expect(hasWord(w, 'run', 'racha')).toBe(false)
+})
+it('lo que ya se sabe deja de marcarse sin borrarse, y se puede volver a aprender', () => {
+  let w = addWord(addWord([], { text: 'run', meaning: 'correr' }, 0), { text: 'fox', meaning: 'zorro' }, 0)
+  w = markKnown(w, 'Run')
+  expect(w).toHaveLength(2)
+  expect(learningTexts(w)).toEqual(['fox'])
+  expect(hasWord(w, 'run', 'correr')).toBe(false)
+  w = addWord(w, { text: 'run', meaning: 'correr' }, 0)
+  expect(w).toHaveLength(2)
+  expect(learningTexts(w)).toEqual(['fox', 'run'])
 })
 it('espacia los repasos y vuelve al inicio si falla', () => {
   let w = addWord([], { text: 'a', meaning: 'b' }, 0)

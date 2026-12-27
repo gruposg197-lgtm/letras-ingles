@@ -7,11 +7,14 @@ const cardKey = (text, meaning) => `${wordKey(text)}|${wordKey(meaning)}`
 
 export function addWord(words, entry, now = Date.now()) {
   const key = cardKey(entry.text, entry.meaning)
-  if (words.some((w) => w.key === key)) return words
+  if (words.some((w) => w.key === key)) return words.map((w) => (w.key === key && w.known ? { ...w, known: false } : w))
   return [{ ...entry, key, step: 0, due: now }, ...words]
 }
 
-export const hasWord = (words, text, meaning) => words.some((w) => w.key === cardKey(text, meaning))
+export const hasWord = (words, text, meaning) => words.some((w) => w.key === cardKey(text, meaning) && !w.known)
+export const learningTexts = (words) => words.filter((w) => !w.known).map((w) => w.text)
+// Deja de marcarse en los textos, pero la tarjeta sigue en Palabras.
+export const markKnown = (words, text) => words.map((w) => (wordKey(w.text) === wordKey(text) ? { ...w, known: true } : w))
 export const dueWords = (words, now = Date.now()) => words.filter((w) => w.due <= now).sort((a, b) => a.due - b.due)
 
 export function review(words, key, knew, now = Date.now()) {

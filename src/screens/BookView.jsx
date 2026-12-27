@@ -69,7 +69,7 @@ export default function BookView({ id }) {
       </div>
       <article className="reading">
         {visible.map((p, i) => (
-          <Tappable markLearning key={first + i} text={p} source={`Libro: ${book.title}, de ${book.author}`} context={paragraphs.slice(Math.max(0, first + i - 2), first + i + 2).join('\n\n')} className={i === reading ? 'now' : ''} onSelect={stop} />
+          <Tappable key={first + i} text={p} source={`Libro: ${book.title}, de ${book.author}`} context={paragraphs.slice(Math.max(0, first + i - 2), first + i + 2).join('\n\n')} className={i === reading ? 'now' : ''} onSelect={stop} />
         ))}
       </article>
       <div className="row pager">

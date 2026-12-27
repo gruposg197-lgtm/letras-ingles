@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { explain, explainKey } from './lib/claude.js'
 import { signIn as googleSignIn } from './lib/googleAuth.js'
-import { addWord, currentStreak, review, touchStreak } from './lib/srs.js'
+import { addWord, currentStreak, learningTexts, markKnown, review, touchStreak } from './lib/srs.js'
 import { cleanList, cleanSettings, load, save } from './lib/storage.js'
 import { learningIndex } from './lib/text.js'
 import { createYouTube } from './lib/youtube.js'
@@ -82,7 +82,7 @@ export function StoreProvider({ children }) {
     return answer
   }, [settings.claudeKey, settings.model])
 
-  const learning = useMemo(() => learningIndex(words.map((w) => w.text)), [words])
+  const learning = useMemo(() => learningIndex(learningTexts(words)), [words])
 
   const value = {
     learning,
@@ -91,6 +91,7 @@ export function StoreProvider({ children }) {
     streak: currentStreak(streak),
     addRecent: useCallback((video) => setRecent((r) => [video, ...r.filter((v) => v.id !== video.id)].slice(0, 30)), []),
     saveWord: (entry) => { setWords((w) => addWord(w, entry)); touch() },
+    knowWord: (text) => setWords((w) => markKnown(w, text)),
     reviewWord: (key, knew) => { setWords((w) => review(w, key, knew)); touch() },
     removeWord: (key) => setWords((w) => w.filter((x) => x.key !== key)),
   }

@@ -1,6 +1,6 @@
 :root {
   --bg: #16181b; --raised: #22252a; --line: #373c43; --text: #eceef0; --muted: #a4abb4;
-  --accent: #a9bccd; --on-accent: #141a20; --good: #9cbfa8; --bad: #d9a496;
+  --accent: #a9bccd; --on-accent: #141a20; --good: #9cbfa8; --bad: #d9a496; --mark: #5d4a39; --on-mark: #f4e6d8;
   --top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
@@ -70,13 +70,14 @@ p.empty { display: block; }
 .on { background: var(--accent); color: var(--on-accent); }
 .w.on { border-radius: 4px; }
 .reading { display: flex; flex-direction: column; gap: 18px; font: 19px/1.7 Georgia, 'Noto Serif', serif; }
-.learning { font-weight: 700; }
+.learning { background: var(--mark); color: var(--on-mark); padding: 2px 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.learning.on { background: var(--accent); color: var(--on-accent); }
 .goal { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
 .goal progress { flex: 1; height: 6px; appearance: none; border: 0; }
 .goal progress::-webkit-progress-bar { background: var(--line); border-radius: 3px; }
 .goal progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
 /* Página de papel: solo mientras se lee */
-.screen:has(.reading) { --text: #2a261f; --muted: #665e50; --raised: #ddd4c3; --line: #c9beaa; --accent: #3d5265; --on-accent: #ffffff; min-height: 100vh; padding-top: 18px; background: #efe8db; color: var(--text); }
+.screen:has(.reading) { --text: #2a261f; --muted: #665e50; --raised: #ddd4c3; --line: #c9beaa; --accent: #3d5265; --on-accent: #ffffff; --mark: #e2b48e; --on-mark: #2a261f; min-height: 100vh; padding-top: 18px; background: #efe8db; color: var(--text); }
 .reading .now { background: var(--raised); box-shadow: 0 0 0 8px var(--raised); }
 .phrase { font: 600 20px/1.4 var(--display); padding: 12px 0; border-top: 1px solid var(--line); }
 .line { display: flex; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
