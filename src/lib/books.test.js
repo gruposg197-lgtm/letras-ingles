@@ -1,0 +1,8 @@
+import { expect, it } from 'vitest'
+import { parseBook } from './books.js'
+
+it('quita la licencia, une líneas y omite ilustraciones', () => {
+  const raw = '\uFEFFLicencia\r\n*** START OF THE PROJECT GUTENBERG EBOOK X ***\r\n\r\n\r\nCHAPTER I\r\n\r\nAlice was _very_\r\ntired.\r\n\r\n[Illustration: cat]\r\n\r\n* * * *\r\n\r\nEnd.\r\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\r\nmás licencia'
+  expect(parseBook(raw)).toEqual(['CHAPTER I', 'Alice was very tired.', 'End.'])
+})
+it('sin marcas usa todo', () => expect(parseBook('a\n\nb')).toEqual(['a', 'b']))

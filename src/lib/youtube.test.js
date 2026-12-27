@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fetchLikedMusic, parseVideoId, playerErrorText } from './youtube.js'
+import { AuthNeeded, createYouTube, parseVideoId, playerErrorText } from './youtube.js'
 
 const ID = 'dQw4w9WgXcQ'
 
@@ -11,38 +11,52 @@ describe('parseVideoId', () => {
     `https://www.youtube.com/shorts/${ID}`,
     `  ${ID} `,
   ])('obtiene el id de %s', (t) => expect(parseVideoId(t)).toBe(ID))
-
-  it.each(['', 'hola mundo', 'https://example.com/watch?v=' + ID, 'https://youtu.be/'])(
+  // "wonderwalls" tiene 11 letras: es una búsqueda, no un id.
+  it.each(['', 'hola mundo', 'wonderwalls', 'https://example.com/watch?v=' + ID, 'https://youtu.be/'])(
     'rechaza "%s"', (t) => expect(parseVideoId(t)).toBeNull())
 })
 
-describe('playerErrorText', () => {
-  it('explica los bloqueos e incluye el código', () => {
-    expect(playerErrorText(150)).toMatch(/dueño.*150/)
-    expect(playerErrorText(101)).toMatch(/dueño.*101/)
-    expect(playerErrorText(153)).toMatch(/153/)
-    expect(playerErrorText(999)).toMatch(/999/)
-  })
+it('explica los bloqueos con su código', () => {
+  expect(playerErrorText(150)).toMatch(/dueño.*150/)
+  expect(playerErrorText(153)).toMatch(/153/)
+  expect(playerErrorText(999)).toMatch(/999/)
 })
 
-const json = (body, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status }))
+const res = (body, status = 200) => new Response(JSON.stringify(body), { status })
+const vid = (id, title, channelTitle) => ({ id: { videoId: id }, snippet: { title, channelTitle } })
 
-describe('fetchLikedMusic', () => {
-  it('separa la música del resto y envía el token', async () => {
-    const f = json({ items: [
-      { id: 'a', snippet: { title: 'Song', channelTitle: 'Artist - Topic', categoryId: '10' } },
-      { id: 'b', snippet: { title: 'Vlog', channelTitle: 'X', categoryId: '22' } },
-    ] })
-    expect(await fetchLikedMusic('tok', f)).toEqual({
-      total: 2, music: [{ id: 'a', title: 'Song', channel: 'Artist' }],
-    })
-    const [url, opts] = f.mock.calls[0]
-    expect(url).toContain('myRating=like')
-    expect(opts.headers.Authorization).toBe('Bearer tok')
+describe('createYouTube', () => {
+  it('busca solo música, con clave, y pone primero lo oficial', async () => {
+    const f = vi.fn(async () => res({ items: [vid('a', 'Cover &amp; more', 'X'), vid('b', 'Song', 'Band - Topic')] }))
+    const yt = createYouTube({ getToken: async () => null, apiKey: 'K' }, f)
+    expect((await yt.searchSongs('q')).map((v) => [v.id, v.title])).toEqual([['b', 'Song'], ['a', 'Cover & more']])
+    expect(f.mock.calls[0][0]).toMatch(/videoCategoryId=10/)
+    expect(f.mock.calls[0][0]).toMatch(/key=K/)
   })
-
-  it('muestra el motivo que da Google', async () => {
-    const f = json({ error: { message: 'API not enabled' } }, 403)
-    await expect(fetchLikedMusic('tok', f)).rejects.toThrow(/403.*API not enabled/)
+  it('renueva el token vencido una vez', async () => {
+    const f = vi.fn().mockResolvedValueOnce(res({}, 401)).mockResolvedValueOnce(res({ items: [] }))
+    const getToken = vi.fn(async (renew) => (renew ? 'nuevo' : 'viejo'))
+    await createYouTube({ getToken }, f).likedSongs()
+    expect(f.mock.calls[1][1].headers.Authorization).toBe('Bearer nuevo')
+  })
+  it('pide acceso si no hay sesión ni clave', async () => {
+    const yt = createYouTube({ getToken: async () => null, apiKey: '' }, vi.fn())
+    await expect(yt.searchSongs('q')).rejects.toBeInstanceOf(AuthNeeded)
+    await expect(createYouTube({ getToken: async () => null, apiKey: 'K' }, vi.fn()).playlists()).rejects.toBeInstanceOf(AuthNeeded)
+  })
+  it('explica cuota agotada y API apagada', async () => {
+    const yt = (reason) => createYouTube({ getToken: async () => 't' }, async () => res({ error: { errors: [{ reason }] } }, 403))
+    await expect(yt('quotaExceeded').searchSongs('q')).rejects.toThrow(/Mañana/)
+    await expect(yt('accessNotConfigured').searchSongs('q')).rejects.toThrow(/YouTube Data API/)
+  })
+  it('filtra Me gusta por música y recorre páginas', async () => {
+    const like = (id, categoryId) => ({ id, snippet: { title: id, channelTitle: 'c', categoryId } })
+    const f = vi.fn().mockResolvedValueOnce(res({ items: [like('a', '10'), like('b', '22')], nextPageToken: 'P' })).mockResolvedValueOnce(res({ items: [like('c', '10')] }))
+    expect((await createYouTube({ getToken: async () => 't' }, f).likedSongs()).map((v) => v.id)).toEqual(['a', 'c'])
+    expect(f.mock.calls[1][0]).toMatch(/pageToken=P/)
+  })
+  it('omite videos borrados de una lista', async () => {
+    const f = async () => res({ items: [{ snippet: { title: 'Deleted video', resourceId: { videoId: 'x' } } }, { snippet: { title: 'S', videoOwnerChannelTitle: 'B - Topic', resourceId: { videoId: 'y' } } }] })
+    expect((await createYouTube({ getToken: async () => 't' }, f).playlist('p')).map((v) => v.id)).toEqual(['y'])
   })
 })

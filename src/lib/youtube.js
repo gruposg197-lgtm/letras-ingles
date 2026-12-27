@@ -1,8 +1,9 @@
 const ID = /^[\w-]{11}$/
+const API = 'https://www.googleapis.com/youtube/v3/'
 
 export function parseVideoId(text) {
   const t = text.trim()
-  if (ID.test(t)) return t
+  if (ID.test(t) && /[\d_A-Z-]/.test(t)) return t
   let url
   try { url = new URL(t) } catch { return null }
   const host = url.hostname.replace(/^(www|m|music)\./, '')
@@ -21,21 +22,82 @@ export function playerErrorText(code) {
   return `YouTube no pudo reproducir el video (código ${code}).`
 }
 
-// Categoría 10 = Música. Solo mira los 50 "Me gusta" más recientes.
-export async function fetchLikedMusic(token, fetchFn = fetch) {
-  const res = await fetchFn(
-    'https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=50',
-    { headers: { Authorization: `Bearer ${token}` } },
-  )
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(`Google respondió ${res.status}: ${data.error?.message ?? 'sin detalle'}`)
-  const items = data.items ?? []
+const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' }
+const decode = (s) => s.replace(/&(amp|quot|#39|lt|gt);/g, (m) => ENTITIES[m])
+
+const toVideo = (id, s) => ({
+  id,
+  title: decode(s.title),
+  channel: decode(s.videoOwnerChannelTitle ?? s.channelTitle ?? ''),
+  thumb: s.thumbnails?.medium?.url ?? s.thumbnails?.default?.url ?? null,
+})
+
+export class AuthNeeded extends Error {}
+
+// auth: { getToken(renew) -> token | null, apiKey }
+export function createYouTube(auth, fetchFn = fetch) {
+  async function call(path, params, { needsLogin = false } = {}) {
+    let token = await auth.getToken(false)
+    if (needsLogin && !token) throw new AuthNeeded('Inicia sesión con Google para ver tu biblioteca.')
+    if (!token && !auth.apiKey) throw new AuthNeeded('Para buscar, inicia sesión con Google o agrega una clave de YouTube en Ajustes.')
+    const send = () => {
+      const query = new URLSearchParams(token ? params : { ...params, key: auth.apiKey })
+      return fetchFn(`${API}${path}?${query}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {})
+    }
+    let res = await send()
+    if (res.status === 401 && token) {
+      token = await auth.getToken(true)
+      if (!token) throw new AuthNeeded('Tu sesión de Google venció. Inicia sesión otra vez.')
+      res = await send()
+    }
+    const data = await res.json().catch(() => ({}))
+    if (res.ok) return data
+    const reason = data.error?.errors?.[0]?.reason
+    if (reason === 'quotaExceeded') throw new Error('Se acabaron las búsquedas gratuitas de hoy en YouTube. Mañana vuelven. Mientras tanto puedes pegar un enlace.')
+    if (reason === 'accessNotConfigured') throw new Error('Falta activar "YouTube Data API v3" en tu proyecto de Google.')
+    throw new Error(`YouTube respondió ${res.status}: ${data.error?.message ?? 'sin detalle'}`)
+  }
+
+  async function searchVideos(q, extra) {
+    const data = await call('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 25, q, ...extra })
+    return (data.items ?? []).filter((v) => v.id?.videoId).map((v) => toVideo(v.id.videoId, v.snippet))
+  }
+
+  const official = (v) => / - Topic$|VEVO$/.test(v.channel) || /official|oficial/i.test(v.title + v.channel)
+
   return {
-    total: items.length,
-    music: items.filter((v) => v.snippet.categoryId === '10').map((v) => ({
-      id: v.id,
-      title: v.snippet.title,
-      channel: v.snippet.channelTitle.replace(/ - Topic$/, ''),
-    })),
+    async searchSongs(q) {
+      const found = await searchVideos(q, { videoCategoryId: '10' })
+      return [...found.filter(official), ...found.filter((v) => !official(v))]
+    },
+    searchClips: (q) => searchVideos(`${q} scene clip`, { videoDuration: 'short', relevanceLanguage: 'en', videoCaption: 'closedCaption' }),
+    async playlists() {
+      const data = await call('playlists', { part: 'snippet,contentDetails', mine: 'true', maxResults: 50 }, { needsLogin: true })
+      return (data.items ?? []).map((p) => ({ id: p.id, title: p.snippet.title, count: p.contentDetails?.itemCount ?? 0 }))
+    },
+    async playlist(id) {
+      const songs = []
+      let pageToken
+      do {
+        const data = await call('playlistItems', { part: 'snippet', playlistId: id, maxResults: 50, ...(pageToken && { pageToken }) }, { needsLogin: true })
+        for (const item of data.items ?? []) {
+          // Los videos privados o borrados no traen canal dueño.
+          if (item.snippet.videoOwnerChannelTitle) songs.push(toVideo(item.snippet.resourceId.videoId, item.snippet))
+        }
+        pageToken = data.nextPageToken
+      } while (pageToken && songs.length < 200)
+      return songs
+    },
+    async likedSongs() {
+      const songs = []
+      let pageToken
+      for (let page = 0; page < 4; page++) {
+        const data = await call('videos', { part: 'snippet', myRating: 'like', maxResults: 50, ...(pageToken && { pageToken }) }, { needsLogin: true })
+        for (const v of data.items ?? []) if (v.snippet.categoryId === '10') songs.push(toVideo(v.id, v.snippet))
+        pageToken = data.nextPageToken
+        if (!pageToken) break
+      }
+      return songs
+    },
   }
 }

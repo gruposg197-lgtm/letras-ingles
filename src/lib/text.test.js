@@ -1,0 +1,17 @@
+import { expect, it } from 'vitest'
+import { rangeText, shuffle, tokenize, wordKey } from './text.js'
+
+it('mantiene contracciones y reconstruye el texto', () => {
+  const line = "Don't stop me now, I'm havin' a good-time!"
+  const t = tokenize(line)
+  expect(t.filter((x) => x.word).map((x) => x.value)).toEqual(["Don't", 'stop', 'me', 'now', "I'm", "havin'", 'a', 'good-time'])
+  expect(t.map((x) => x.value).join('')).toBe(line)
+})
+it('selecciona en ambos sentidos', () => {
+  const t = tokenize('give it up, now')
+  expect(rangeText(t, 0, 4)).toBe('give it up')
+  expect(rangeText(t, 4, 0)).toBe('give it up')
+})
+it('texto vacío', () => expect(tokenize('')).toEqual([]))
+it('normaliza la clave', () => expect(wordKey(' Don’t  Stop')).toBe("don't stop"))
+it('mezclar conserva los elementos', () => expect(shuffle([1, 2, 3, 4]).sort()).toEqual([1, 2, 3, 4]))

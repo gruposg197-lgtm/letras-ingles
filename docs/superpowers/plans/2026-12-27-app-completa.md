@@ -1,0 +1,25 @@
+# App completa: plan
+
+**Goal:** ampliar el diseño de canciones a una app de idiomas con las funciones de EWA y contenido, nombre y aspecto propios.
+**Spec:** docs/superpowers/specs/2026-12-27-letras-ingles-design.md (canciones). Alcance ampliado el 2026-12-27: libros, lecciones, juegos, clips y repaso.
+**Architecture:** React + rutas por hash (para que funcione el botón Atrás). Lógica pura en `src/lib` con pruebas; pantallas en `src/screens`. Todo se guarda en el teléfono.
+
+## Reglas
+- Ningún texto, imagen, nombre ni diseño de EWA.
+- Claves solo en el teléfono; copia de seguridad de Android desactivada para que no salgan de él.
+- Claude: SDK oficial. Modelo `claude-opus-5-6`, con opción económica `claude-haiku-5-5` en Ajustes.
+
+## Partes
+1. Canciones: buscar, biblioteca, letra sincronizada, tocar o arrastrar, repetir, ajuste, letra manual. Lib: `text`, `lyrics`, `youtube`, `claude`.
+2. Palabras: guardar, repaso espaciado (1, 3, 7, 14, 30, 90 días), racha. Lib: `srs`, `streak`.
+3. Libros: Proyecto Gutenberg, descarga al teléfono, lectura por párrafos, voz del teléfono. Lib: `books`, `speech`.
+4. Lecciones por nivel (Claude) y juegos con las palabras guardadas. Lib: `lessons`.
+5. Clips: buscador de escenas con subtítulos en inglés; la persona escribe la frase y se explica. YouTube no entrega los subtítulos a otras apps, así que no se pueden tocar.
+6. Revisión independiente, correcciones y APK.
+
+## Review Focus
+- Letra desfasada o de otra versión: se elige por duración y se puede ajustar o buscar a mano.
+- Sin clave, clave inválida, sin saldo o sin internet: mensaje claro, nunca pantalla rota.
+- Token de Google vencido a la hora: se renueva solo.
+- Datos guardados dañados o llenos: la app abre igual.
+- Lección con respuesta que no está entre las opciones: se descarta ese ejercicio.
