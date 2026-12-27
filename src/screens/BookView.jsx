@@ -8,7 +8,7 @@ import Tappable from '../ui/Tappable.jsx'
 import { useReadingGoal } from '../ui/useReadingGoal.js'
 
 export default function BookView({ id }) {
-  const book = BOOKS.find((b) => String(b.id) === id)
+  const book = BOOKS.find((b) => b.key === id)
   const { setItem, setNotice } = useStore()
   const [paragraphs, setParagraphs] = useState(null)
   const [error, setError] = useState('')
@@ -72,14 +72,14 @@ export default function BookView({ id }) {
           <Tappable key={first + i} text={p} source={`Libro: ${book.title}, de ${book.author}`} context={paragraphs.slice(Math.max(0, first + i - 2), first + i + 2).join('\n\n')} className={i === reading ? 'now' : ''} onSelect={stop} />
         ))}
       </article>
-      <div className="row pager">
+      {pages > 1 && <><div className="row pager">
         <button disabled={current === 0} onClick={() => go(current - 1)}>Anterior</button>
         <span>{current + 1} de {pages}</span>
         <button disabled={current >= pages - 1} onClick={() => go(current + 1)}>Siguiente</button>
       </div>
       <label className="stack">Ir a otra página
         <input type="range" min="1" max={pages} defaultValue={current + 1} key={current} onPointerUp={(e) => go(Number(e.currentTarget.value) - 1)} />
-      </label>
+      </label></>}
     </>
   )
 }

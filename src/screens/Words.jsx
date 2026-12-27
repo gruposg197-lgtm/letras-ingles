@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { dueWords } from '../lib/srs.js'
 import { useStore } from '../store.jsx'
+import DailyPhrases from '../ui/DailyPhrases.jsx'
 import Icon from '../ui/Icon.jsx'
 import Speak from '../ui/Speak.jsx'
 
@@ -36,6 +37,8 @@ export default function Words() {
       {words.length > 0 && (due.length
         ? <button onClick={() => setReviewing(true)}>Repasar {due.length} {due.length === 1 ? 'palabra' : 'palabras'}</button>
         : <p className="muted">Estás al día. La próxima vuelve el {new Date(Math.min(...words.map((w) => w.due))).toLocaleDateString('es')}.</p>)}
+      <DailyPhrases />
+      {words.length > 0 && <h2>Guardadas</h2>}
       <ul className="list">
         {words.map((w) => (
           <li key={w.key} className="with-action">

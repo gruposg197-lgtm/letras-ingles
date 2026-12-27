@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { memo, useId, useMemo, useRef, useState } from 'react'
 import { excerpt, learningMarks, rangeText, tokenize } from '../lib/text.js'
 import { useStore } from '../store.jsx'
 

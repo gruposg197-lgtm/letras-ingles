@@ -31,3 +31,4 @@
 - Una palabra puede guardarse varias veces con significados distintos.
 - No incluido: práctica de pronunciación.
 - Lectura: página color papel, tarjeta junto a la palabra (pronunciación, "Ya la sé", "Aprender", "Ver más"), palabras y frases en aprendizaje resaltadas en todos los textos ("Ya la sé" quita la marca) y meta de 10 minutos al día.
+- Biblioteca solo de misterio de dominio público: 6 fragmentos, 7 cuentos y 8 libros completos (sustituye la lista anterior). Tres frases del día propias, que se memorizan con el repaso de Palabras.

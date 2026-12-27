@@ -54,6 +54,7 @@ export default function Songs() {
         <input aria-label="Buscar canción" placeholder="Canción, artista o enlace" value={state.query} onChange={(e) => update({ query: e.target.value })} enterKeyHint="search" />
         <button disabled={busy}>Buscar</button>
       </form>
+      <a className="link daily-link" href="#/palabras">Ver las 3 frases de hoy</a>
       <div className="chips">
         <button aria-pressed={state.view === 'recientes'} onClick={() => update({ view: 'recientes' })}>Recientes</button>
         <button aria-pressed={['biblioteca', 'lista'].includes(state.view)} onClick={openLibrary}>Mi biblioteca</button>
