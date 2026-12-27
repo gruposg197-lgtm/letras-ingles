@@ -8,4 +8,9 @@ it('quita la licencia, une líneas y omite ilustraciones', () => {
 it('quita ilustraciones de varios párrafos', () => {
   expect(parseBook('One.\n\n[Illustration:\n\nA title [_Copyright_]\n\nby X.]\n\n[Picture: Book cover]\n\nTwo.')).toEqual(['One.', 'Two.'])
 })
+it('abre en la lectura: sin prólogo, anexos ni listas de letras', () => {
+  const raw = 'Preface\n\nLESSON 1 is great.\n\nLesson 1\n\na   e   d\n\nA cat.\n\nSLATE EXERCISES\n\nabc'
+  expect(parseBook(raw, { start: 'Lesson 1', end: 'SLATE EX' })).toEqual(['Lesson 1', 'A cat.'])
+  expect(parseBook('A cat.\n\nTwo.', { start: 'no existe' })).toEqual(['A cat.', 'Two.'])
+})
 it('sin marcas usa todo', () => expect(parseBook('a\n\nb')).toEqual(['a', 'b']))

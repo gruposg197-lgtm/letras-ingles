@@ -22,7 +22,7 @@ export default function BookView({ id }) {
     if (!book) return
     let live = true
     setError('')
-    openBook(book.id).then((p) => live && setParagraphs(p), (e) => live && setError(e.message))
+    openBook(book).then((p) => live && setParagraphs(p), (e) => live && setError(e.message))
     return () => { live = false }
   }, [book, attempt])
   useEffect(() => () => { run.current++; stopSpeaking() }, [])
