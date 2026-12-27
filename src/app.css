@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f0f0f; color: #f1f1f1; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 560px; margin: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; margin: 0 0 16px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+small { color: #aaa; font-weight: 400; }
+section { background: #1d1d1d; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+p { margin: 12px 0; }
+p:empty { display: none; }
+.player { aspect-ratio: 16 / 9; min-height: 200px; width: 100%; background: #000; border-radius: 8px; overflow: hidden; }
+.player iframe { display: block; border: 0; }
+form { display: grid; gap: 8px; }
+input, button { min-height: 48px; width: 100%; border-radius: 10px; font: inherit; padding: 0 14px; }
+input { background: #0f0f0f; color: inherit; border: 1px solid #555; }
+button { background: #ff4e45; color: #160000; border: 0; font-weight: 600; }
+button:disabled { background: #3a3a3a; color: #aaa; }
+pre { white-space: pre-wrap; max-height: 260px; overflow: auto; font: inherit; }
+ul { list-style: none; margin: 0; padding: 0; }
+.song { background: none; color: inherit; text-align: left; padding: 10px 0; border-radius: 0; border-top: 1px solid #333; font-weight: 500; }
+.song small { display: block; }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Letras Inglés</string>
+    <string name="title_activity_main">Letras Inglés</string>
+    <string name="package_name">com.gruposg.letrasingles</string>
+    <string name="custom_url_scheme">com.gruposg.letrasingles</string>
+</resources>

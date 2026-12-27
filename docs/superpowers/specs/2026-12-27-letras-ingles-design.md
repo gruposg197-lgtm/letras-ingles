@@ -1,6 +1,6 @@
 # Letras Inglés: diseño
 
-**Estado:** borrador, pendiente de tu aprobación.
+**Estado:** aprobado (opción A).
 
 ## Para qué es
 App Android (APK) de uso personal para practicar inglés con canciones: suena la música, sigues la letra y tocas lo que no entiendes para ver qué significa **en esa canción**.
