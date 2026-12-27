@@ -3,6 +3,7 @@ import { explain, explainKey } from './lib/claude.js'
 import { signIn as googleSignIn } from './lib/googleAuth.js'
 import { addWord, currentStreak, review, touchStreak } from './lib/srs.js'
 import { cleanList, cleanSettings, load, save } from './lib/storage.js'
+import { learningIndex } from './lib/text.js'
 import { createYouTube } from './lib/youtube.js'
 
 const Store = createContext(null)
@@ -81,7 +82,10 @@ export function StoreProvider({ children }) {
     return answer
   }, [settings.claudeKey, settings.model])
 
+  const learning = useMemo(() => learningIndex(words.map((w) => w.text)), [words])
+
   const value = {
+    learning,
     settings, setSettings, words, recent, lessons, setLessons, item, setItem, notice, setNotice,
     youtube, signIn, signOut, touch, explainItem,
     streak: currentStreak(streak),

@@ -3,7 +3,7 @@ import { App as Native } from '@capacitor/app'
 import { StoreProvider, useStore } from './store.jsx'
 import { dueWords } from './lib/srs.js'
 import { stopSpeaking } from './lib/speech.js'
-import ExplainSheet from './ui/ExplainSheet.jsx'
+import ExplainCard from './ui/ExplainCard.jsx'
 import Icon from './ui/Icon.jsx'
 import Books from './screens/Books.jsx'
 import BookView from './screens/BookView.jsx'
@@ -39,7 +39,7 @@ function Shell() {
     return () => window.removeEventListener('hashchange', onChange)
   }, [setItem])
 
-  // Botón Atrás de Android: cierra la hoja, vuelve a la pantalla anterior o sale.
+  // Botón Atrás de Android: cierra la tarjeta, vuelve a la pantalla anterior o sale.
   const sheetOpen = useRef(false)
   useEffect(() => { sheetOpen.current = Boolean(item) }, [item])
   useEffect(() => {
@@ -73,7 +73,7 @@ function Shell() {
           </a>
         ))}
       </nav>
-      {item && <ExplainSheet key={`${item.line}|${item.selection}`} item={item} />}
+      {item && <ExplainCard key={`${item.owner}|${item.anchor.x}|${item.anchor.top}|${item.selection}`} item={item} />}
     </>
   )
 }

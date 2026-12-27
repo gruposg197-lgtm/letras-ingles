@@ -22,7 +22,7 @@ export function review(words, key, knew, now = Date.now()) {
   })
 }
 
-const dayId = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+export const dayId = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const dayBefore = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)
 
 // streak: { last: 'AAAA-M-D', count }

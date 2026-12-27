@@ -26,7 +26,7 @@ export default function ClipView({ id }) {
         <button>Agregar</button>
       </form>
       {phrases.length > 0
-        ? <><p className="muted">Toca una palabra o arrastra sobre varias.</p>{phrases.map((p, i) => <Tappable key={phrases.length - i} className="phrase" text={p} source={`Video: ${info?.title ?? ''}`} context={[...phrases].reverse().join('\n')} onSelect={pauseForItem} />)}</>
+        ? <><p className="muted">Toca una palabra o arrastra sobre varias.</p>{phrases.map((p, i) => <Tappable keepAbove key={phrases.length - i} className="phrase" text={p} source={`Video: ${info?.title ?? ''}`} context={[...phrases].reverse().join('\n')} onSelect={pauseForItem} />)}</>
         : <p className="muted">YouTube no permite tocar sus subtítulos desde otra app. Escribir la frase, además, entrena el oído.</p>}
     </>
   )

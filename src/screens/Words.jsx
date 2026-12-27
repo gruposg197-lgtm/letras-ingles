@@ -18,6 +18,7 @@ export default function Words() {
         <p className="muted">Quedan {due.length}</p>
         <div className="card">
           <div className="row"><h1 lang="en">{card.text}</h1><Speak text={card.text} /></div>
+          {card.ipa && <p className="muted ipa">{card.ipa}</p>}
           <p lang="en" className="muted">{card.line}</p>
           {open && <><p className="meaning">{card.meaning}</p><p>{card.why}</p><small>{card.source}</small></>}
         </div>

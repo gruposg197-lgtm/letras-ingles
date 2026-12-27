@@ -3,7 +3,9 @@ import { BOOKS, openBook, PAGE_SIZE } from '../lib/books.js'
 import { speak, stopSpeaking } from '../lib/speech.js'
 import { load, save } from '../lib/storage.js'
 import { useStore } from '../store.jsx'
+import Goal from '../ui/Goal.jsx'
 import Tappable from '../ui/Tappable.jsx'
+import { useReadingGoal } from '../ui/useReadingGoal.js'
 
 export default function BookView({ id }) {
   const book = BOOKS.find((b) => String(b.id) === id)
@@ -14,6 +16,7 @@ export default function BookView({ id }) {
   const [page, setPage] = useState(() => load('lectura', {})[id] ?? 0)
   const [reading, setReading] = useState(-1)
   const run = useRef(0)
+  const seconds = useReadingGoal(Boolean(paragraphs), reading >= 0)
 
   useEffect(() => {
     if (!book) return
@@ -60,12 +63,13 @@ export default function BookView({ id }) {
   return (
     <>
       <h1 lang="en">{book.title}</h1>
+      <Goal seconds={seconds} />
       <div className="row controls">
         {reading >= 0 ? <button onClick={stop}>Detener la voz</button> : <button onClick={() => listen(0)}>Escuchar esta página</button>}
       </div>
       <article className="reading">
         {visible.map((p, i) => (
-          <Tappable key={first + i} text={p} source={`Libro: ${book.title}, de ${book.author}`} context={paragraphs.slice(Math.max(0, first + i - 2), first + i + 2).join('\n\n')} className={i === reading ? 'now' : ''} onSelect={stop} />
+          <Tappable markLearning key={first + i} text={p} source={`Libro: ${book.title}, de ${book.author}`} context={paragraphs.slice(Math.max(0, first + i - 2), first + i + 2).join('\n\n')} className={i === reading ? 'now' : ''} onSelect={stop} />
         ))}
       </article>
       <div className="row pager">

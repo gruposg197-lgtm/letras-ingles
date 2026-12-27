@@ -1,5 +1,7 @@
 import { BOOKS } from '../lib/books.js'
+import { readToday } from '../lib/reading.js'
 import { load } from '../lib/storage.js'
+import Goal from '../ui/Goal.jsx'
 
 export default function Books() {
   const progress = load('lectura', {})
@@ -7,6 +9,7 @@ export default function Books() {
     <>
       <h1>Libros</h1>
       <p className="muted">Clásicos en su inglés original. Se descargan una vez y luego se leen sin internet.</p>
+      <Goal seconds={readToday(load('meta-lectura', null))} />
       {['Fácil', 'Intermedio', 'Avanzado'].map((level) => (
         <section key={level}>
           <h2>{level}</h2>

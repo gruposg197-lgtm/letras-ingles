@@ -10,7 +10,7 @@ export const MODELS = [
 const text = { type: 'string' }
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
 
-const EXPLAIN = object({ meaning: text, why: text, example: text })
+const EXPLAIN = object({ ipa: text, meaning: text, why: text, example: text })
 const LESSON = object({
   title: text,
   intro: text,
@@ -22,6 +22,7 @@ const LESSON = object({
 })
 
 const EXPLAIN_RULES = `Ayudas a una persona hispanohablante a aprender inglés. Te da una palabra o frase que tocó en una canción, un libro o un video. Explica qué significa AHÍ, según el contexto, no la lista del diccionario.
+- ipa: la pronunciación estadounidense de lo seleccionado en alfabeto fonético, entre barras.
 - meaning: la traducción al español que encaja en ese contexto, de 1 a 8 palabras, sin explicaciones.
 - why: una o dos frases cortas en español. Di si es modismo, jerga, metáfora, phrasal verb o contracción cuando lo sea.
 - example: una frase cotidiana nueva en inglés, corta, con el mismo sentido. No copies el texto original.

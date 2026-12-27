@@ -95,7 +95,7 @@ export default function SongView({ id }) {
       {lyrics?.lines.length > 0 && (
         <div className={synced ? 'lyrics synced' : 'lyrics'} ref={box} onTouchMove={() => { touchedAt.current = Date.now() }}>
           {lyrics.lines.map((l, i) => (l.text
-            ? <Tappable key={i} text={l.text} source={source} context={context} onSelect={pauseForItem} className={i === active ? 'now' : ''} />
+            ? <Tappable keepAbove key={i} text={l.text} source={source} context={context} onSelect={pauseForItem} className={i === active ? 'now' : ''} />
             : <p key={i} className="gap" />))}
         </div>
       )}

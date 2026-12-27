@@ -1,18 +1,19 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { excerpt, rangeText, tokenize } from '../lib/text.js'
+import { excerpt, learningMarks, rangeText, tokenize } from '../lib/text.js'
 import { useStore } from '../store.jsx'
 
-const Words = memo(function Words({ tokens, from, to }) {
+const Words = memo(function Words({ tokens, from, to, marks }) {
   return tokens.map((t, i) => (t.word
-    ? <span key={i} data-i={i} className={i >= from && i <= to ? 'w on' : 'w'}>{t.value}</span>
+    ? <span key={i} data-i={i} className={`w${i >= from && i <= to ? ' on' : ''}${marks?.has(i) ? ' learning' : ''}`}>{t.value}</span>
     : <span key={i} className={i > from && i < to ? 'on' : undefined}>{t.value}</span>))
 })
 
 // Tocar una palabra o arrastrar sobre varias abre su significado.
-export default function Tappable({ text, source, context, as: Tag = 'p', className = '', onSelect }) {
+export default function Tappable({ text, source, context, as: Tag = 'p', className = '', onSelect, markLearning = false, keepAbove = false }) {
   const owner = useId()
-  const { item, setItem } = useStore()
+  const { item, setItem, learning } = useStore()
   const tokens = useMemo(() => tokenize(text), [text])
+  const marks = useMemo(() => (markLearning ? learningMarks(tokens, learning) : null), [markLearning, tokens, learning])
   const [range, setRange] = useState(null)
   const start = useRef(null)
   const end = useRef(null)
@@ -43,25 +44,20 @@ export default function Tappable({ text, source, context, as: Tag = 'p', classNa
     const [from, to] = [start.current, end.current].sort((a, b) => a - b)
     start.current = null
     onSelect?.()
-    setItem({ owner, source, context, line: text, excerpt: excerpt(tokens, from, to), selection: rangeText(tokens, from, to) })
+    // La tarjeta se coloca junto a lo tocado.
+    const rects = [from, to].map((i) => box.current.querySelector(`[data-i="${i}"]`).getBoundingClientRect())
+    const anchor = { top: Math.min(...rects.map((b) => b.top)), bottom: Math.max(...rects.map((b) => b.bottom)), x: (rects[0].left + rects[1].right) / 2, keepAbove }
+    setItem({ anchor, owner, source, context, line: text, excerpt: excerpt(tokens, from, to), selection: rangeText(tokens, from, to) })
   }
   // El navegador cancela el toque cuando la persona se desplaza por la página.
   const cancel = () => { start.current = null; setRange(null) }
 
-  // Que la hoja de significado no tape lo que se tocó.
   const mine = item?.owner === owner
-  useEffect(() => {
-    if (!mine) return
-    const { bottom } = box.current.getBoundingClientRect()
-    const limit = innerHeight * 0.5
-    if (bottom > limit) scrollBy({ top: bottom - limit, behavior: 'smooth' })
-  }, [mine])
-
   const visible = range && (start.current !== null || mine)
   const [from, to] = visible ? [Math.min(...range), Math.max(...range)] : [-1, -1]
   return (
     <Tag ref={box} lang="en" className={`tappable ${className}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
-      <Words tokens={tokens} from={from} to={to} />
+      <Words tokens={tokens} from={from} to={to} marks={marks} />
     </Tag>
   )
 }

@@ -34,3 +34,28 @@ export function shuffle(items, random = Math.random) {
   }
   return out
 }
+
+// Índice de textos guardados por su primera palabra, para buscarlos rápido.
+export function learningIndex(texts) {
+  const index = new Map()
+  for (const text of texts) {
+    const words = tokenize(text).filter((t) => t.word).map((t) => normalize(t.value))
+    if (words.length) index.set(words[0], [...(index.get(words[0]) ?? []), words])
+  }
+  return index
+}
+
+// Posiciones de los fragmentos que forman parte de algo guardado.
+export function learningMarks(tokens, index) {
+  const marks = new Set()
+  if (!index.size) return marks
+  const at = tokens.flatMap((t, i) => (t.word ? [i] : []))
+  const words = at.map((i) => normalize(tokens[i].value))
+  words.forEach((word, n) => {
+    for (const phrase of index.get(word) ?? []) {
+      if (!phrase.every((p, k) => words[n + k] === p)) continue
+      for (let i = at[n]; i <= at[n + phrase.length - 1]; i++) marks.add(i)
+    }
+  })
+  return marks
+}
